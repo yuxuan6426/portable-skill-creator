@@ -1,0 +1,77 @@
+# portable-skill-creator
+
+> Turn a real task into a transferable skill. List the files to send, name the tools the recipient needs and verify the result with a representative input.
+
+- [Repository](https://github.com/yuxuan6426/portable-skill-creator)
+- [中英文任务指南](https://yuxuan6426.github.io/portable-skill-creator/)
+- [English guide](https://yuxuan6426.github.io/portable-skill-creator/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/portable-skill-creator/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/portable-skill-creator/agent.json)
+- [Extended context](https://yuxuan6426.github.io/portable-skill-creator/llms-full.txt)
+
+把一次真实任务整理成可交付的技能。用文件清单圈定要带走的内容，写清接收方还需要的工具，再用原始样例检查结果。
+
+Python 3.12 · python tools/reuse.py list · python tools/reuse.py show rehearse
+只用合成输入和新目录，保留用户安装、配置与未决记录。 Use synthetic inputs and fresh folders. Preserve installations, configuration and unresolved events.
+
+## rehearse · 在新目录试交付 / Rehearse in a new folder
+
+[tools/rehearse.py](https://github.com/yuxuan6426/portable-skill-creator/blob/main/tools/rehearse.py#L30)
+python tools/reuse.py show rehearse
+导出创建器，再由副本导出三个独立案例并核对两行 CSV。 The exported creator builds three separate examples and checks both CSV records.
+三个案例依次为 8、5、4 份文件。首行名称含英文逗号，第二行计数为 0。 The three manifests list 8, 5 and 4 files. The first name contains a comma and the second count is zero.
+
+## scope · 确定交付目标 / Define the handoff
+
+[references/zh-CN/scope.md](https://github.com/yuxuan6426/portable-skill-creator/blob/main/references/zh-CN/scope.md#L3)
+python tools/reuse.py show scope
+先列真实输入、预期结果和接收方缺少的资源。 Start with real inputs, expected outcomes and missing recipient resources.
+输出能检查的结果、所需宿主和一个代表样例。 Specify a checkable result, host capabilities and one representative example.
+
+## record · 记录与恢复进度 / Record and resume
+
+[scripts/creator.py](https://github.com/yuxuan6426/portable-skill-creator/blob/main/scripts/creator.py#L153)
+python tools/reuse.py show record
+任务日志和检查点保留未确定和失败记录。 Task logs and checkpoints retain uncertain and failed events.
+先列出未决步骤与查证方法，事件中不放原始输出、密钥或私有链接。 Show outstanding steps and how to verify them. Keep raw output, keys and private URLs out of the event.
+
+## deps · 逐项处理依赖 / Classify dependencies
+
+[assets/contracts.json](https://github.com/yuxuan6426/portable-skill-creator/blob/main/assets/contracts.json#L16)
+python tools/reuse.py show deps
+六类处理方式对应随包提供、重建、宿主提供、用户配置、输入和不支持。 Each dependency is bundled, rebuilt, provided by a host, configured, supplied as input, or unsupported.
+Python 归为 rebuild，浏览器归为 host。发现命令只说明本地存在。 Python is rebuilt. The browser belongs to the host. Command discovery confirms local presence only.
+
+## manifest · 检查清单和双语配对 / Check files and both languages
+
+[scripts/creator.py](https://github.com/yuxuan6426/portable-skill-creator/blob/main/scripts/creator.py#L51)
+python tools/reuse.py show manifest
+清单至少有五个字段。两个语言目录中的模块按相对文件名一一配对。 Five fields are required. Relative module names must pair in both directions.
+先检查必填字段、相对路径、两侧配对和依赖，再检查实际文件、大小、链接与步骤编号。 Check fields, paths, pairs and dependencies, then actual files, size limits, links and step IDs.
+
+## export · 把技能放进新目录 / Export a clean folder
+
+[scripts/creator.py](https://github.com/yuxuan6426/portable-skill-creator/blob/main/scripts/creator.py#L195)
+python tools/reuse.py show export
+导出前检查结构，只带清单中的文件，另写发布清单和安装指纹。 Export verifies structure, copies listed files and writes a manifest and installation record.
+目标应在源码外并且不存在。报告清单文件数时把两份记录另列。 Choose a new destination outside the source. Count both generated records separately.
+
+## upgrade · 升级时保护本地改动 / Protect recipient edits
+
+[scripts/creator.py](https://github.com/yuxuan6426/portable-skill-creator/blob/main/scripts/creator.py#L218)
+python tools/reuse.py show upgrade
+先核对技能身份和已有文件，冲突时保留接收端状态。 An upgrade checks identity and installed files before changing the recipient copy.
+名称不符时拒绝更新。新格式记录可识别清单修改。回滚后保留 rolled-back 副本。 Mismatched names are refused. New records detect manifest edits. Rollback retains a rolled-back copy.
+
+## evidence · 给出接收端验收记录 / Document recipient evidence
+
+[references/en/acceptance.md](https://github.com/yuxuan6426/portable-skill-creator/blob/main/references/en/acceptance.md#L3)
+python tools/reuse.py show evidence
+结构、同机重定位、干净系统和另一台设备需要各自的证据。 Structure, same-device relocation, clean systems and separate devices need distinct evidence.
+记录最终网址、标题、可核对事实和时间。未测试的登录与异机能力保持未知。 Record the final URL, title, verifiable fact and observation time. Leave untested account and device access unknown.
+
+样例来自 0.1.0-dev 的 GitHub 源码，在 Windows 11 x64 和 Python 3.12.14 下做了同机重定位。网页示例使用导出副本得到的结果。 The examples come from the 0.1.0-dev source. The rehearsal used a fresh folder on the same Windows 11 x64 machine with Python 3.12.14. The site displays those exported records.
+
+静态预检不读取你的项目文件。接收方仍需核验文件、运行时和实际任务。WorkBuddy、全新系统和另一台设备需要独立验证。 Manifest review cannot inspect your project files. Check the files, runtime and actual task on the target host. WorkBuddy, clean systems and separate devices remain unverified.
+
+原创代码与文档采用 MIT。工具箱是项目的 AI 概念插画。下载的第三方运行时保留原许可。 Original code and docs use MIT. The toolkit is the project’s AI concept illustration. External runtimes retain their own licenses.

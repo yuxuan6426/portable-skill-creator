@@ -1,0 +1,15 @@
+# portable-skill-creator
+
+> Turn a real task into a transferable skill. List the files to send, name the tools the recipient needs and verify the result with a representative input.
+
+- [Repository](https://github.com/yuxuan6426/portable-skill-creator)
+- [中英文任务指南](https://yuxuan6426.github.io/portable-skill-creator/)
+- [English guide](https://yuxuan6426.github.io/portable-skill-creator/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/portable-skill-creator/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/portable-skill-creator/agent.json)
+- [Extended context](https://yuxuan6426.github.io/portable-skill-creator/llms-full.txt)
+
+把一次真实任务整理成可交付的技能。用文件清单圈定要带走的内容，写清接收方还需要的工具，再用原始样例检查结果。
+
+Python 3.12 · python tools/reuse.py list · python tools/reuse.py show rehearse
+只用合成输入和新目录，保留用户安装、配置与未决记录。 Use synthetic inputs and fresh folders. Preserve installations, configuration and unresolved events.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' data:; script-src 'self'; style-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>让同事也能跑通你的技能</title>
+<meta name="description" content="把一次真实任务整理成可交付的技能。用文件清单圈定要带走的内容，写清接收方还需要的工具，再用原始样例检查结果。">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="3" y="9" width="28" height="21" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M11 9V5H23V9M3 17H31" stroke="currentColor" stroke-width="2"/><path d="M14 14H20V21H14Z" fill="var(--accent)"/></svg><span>Portable Skill Creator</span></a>
+<div class="links"><a href="#review"><span lang="zh-CN" class="zh">查清单</span><span lang="en" class="en">Manifest</span></a><a href="#trials"><span lang="zh-CN" class="zh">看结果</span><span lang="en" class="en">Examples</span></a><a href="#handoff"><span lang="zh-CN" class="zh">本地演练</span><span lang="en" class="en">Rehearse</span></a><a href="#find"><span lang="zh-CN" class="zh">查命令</span><span lang="en" class="en">CLI</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/portable-skill-creator" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section class="shell suitcase">
+<div class="pc-title">
+ <div><span class="eyebrow"><span lang="zh-CN" class="zh">Agent 技能交付工具</span><span lang="en" class="en">A handoff kit for agent skills</span></span><h1><span lang="zh-CN" class="zh">换台电脑，</span><span lang="en" class="en">Can your teammate</span><br><span lang="zh-CN" class="zh">技能还能跑吗？</span><span lang="en" class="en">run your skill?</span></h1></div>
+ <div><p><span lang="zh-CN" class="zh">把做过的任务整理成一份双语技能。Portable Skill Creator 帮你列清要交的文件、同事要装的工具，以及接手后该跑哪个样例来验收。</span><span lang="en" class="en">Turn a task you have done into a bilingual skill. Portable Skill Creator lists what to send, what your colleague needs to set up and which example will prove it works.</span></p>
+ <div class="actions"><a class="cta primary" href="#review"><span lang="zh-CN" class="zh">试查交付清单</span><span lang="en" class="en">Check a manifest</span> ↓</a><a href="#handoff"><span lang="zh-CN" class="zh">在本机演练</span><span lang="en" class="en">Rehearse locally</span> ↗</a></div></div>
+</div>
+<figure><img src="kit.webp" width="2172" height="724" alt="工作台之间传递文件的工具箱 · A kit carrying files between desks">
+<figcaption><span><span lang="zh-CN" class="zh">作者整理</span><span lang="en" class="en">Author</span>　→　<span lang="zh-CN" class="zh">按清单导出</span><span lang="en" class="en">Export</span>　→　<span lang="zh-CN" class="zh">同事复验</span><span lang="en" class="en">Recipient check</span></span><span>Windows 11 x64　·　Python 3.12　·　MIT</span></figcaption></figure>
+</section>
+
+<section id="review" class="shell breath">
+ <div class="end-title"><div><span class="eyebrow">01　/　delivery.json</span><h2><span lang="zh-CN" class="zh">发送前，先看少了什么</span><span lang="en" class="en">Catch omissions before you send</span></h2></div>
+ <p><span lang="zh-CN" class="zh">试着漏发一个英文模块，或粘贴你自己的脱敏清单。这里仅在当前页面核对声明，无需上传项目文件。</span><span lang="en" class="en">Try leaving out an English module or paste your own sanitized manifest. Checks run on this page using the declaration alone. No project upload is needed.</span></p></div>
+ <div class="workshop">
+  <div class="draft">
+    <div class="dhead"><label for="manifest">delivery.json</label><button class="textlink" id="resetDraft"><span lang="zh-CN" class="zh">还原样例</span><span lang="en" class="en">Restore example</span></button></div>
+    <textarea id="manifest" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="soft" maxlength="120000" aria-describedby="editHint"></textarea>
+    <div class="tools-row"><button id="omit"><span lang="zh-CN" class="zh">试试漏发英文模块</span><span lang="en" class="en">Omit English module</span></button><button id="undoDraft" hidden><span lang="zh-CN" class="zh">找回编辑内容</span><span lang="en" class="en">Recover draft</span></button><button id="repeat"><span lang="zh-CN" class="zh">试试重复文件</span><span lang="en" class="en">Duplicate a file</span></button></div>
+    <p id="editHint"><span lang="zh-CN" class="zh">可直接修改。用自己的清单前先移除账号、密钥和私人路径。</span><span lang="en" class="en">Edit in place. Remove accounts, keys and private paths from your own manifest first.</span></p>
+  </div>
+  <div class="proof-card"><div class="dhead"><span><span lang="zh-CN" class="zh">清单预检</span><span lang="en" class="en">Manifest review</span></span><span id="pulse" role="status"></span></div>
+    <ul id="pcChecks"></ul>
+    <p id="fileBoundary"><span lang="zh-CN" class="zh">下一步在本机运行 verify，检查文件是否在场、文档大小、内部链接和步骤编号。</span><span lang="en" class="en">Next, run verify locally to check real files, byte limits, links and step IDs.</span></p>
+    <div class="tools-row"><button class="cta primary" id="takeList"><span lang="zh-CN" class="zh">下载当前清单</span><span lang="en" class="en">Save manifest</span> ↓</button><button class="textlink" data-task="manifest"><span lang="zh-CN" class="zh">查看规则</span><span lang="en" class="en">Read the rules</span> ↗</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="trials" class="caseband"><div class="shell breath">
+ <div class="end-title"><div><span class="eyebrow">02　/　<span lang="zh-CN" class="zh">交付样例</span><span lang="en" class="en">Exported examples</span></span><h2><span lang="zh-CN" class="zh">交到同事手上，怎么验？</span><span lang="en" class="en">What should the recipient test?</span></h2></div><p><span lang="zh-CN" class="zh">三种案例都从导出的创建器副本中取出。转换脚本能比对结果，分类需要人或助手核对，网页取证还得在接收端打开页面。</span><span lang="en" class="en">The exported creator produced all three examples. Check the actual CSV, review a classification or collect an observation in the recipient’s browser.</span></p></div>
+ <div class="case-tabs" role="group" data-label="切换示例|Choose an example"><button data-sample="json-to-csv">JSON → CSV</button><button data-sample="note-triage"><span lang="zh-CN" class="zh">事项分类</span><span lang="en" class="en">Triage notes</span></button><button data-sample="page-evidence"><span lang="zh-CN" class="zh">网页取证</span><span lang="en" class="en">Web evidence</span></button></div>
+ <article class="demo-case">
+  <div class="packing"><div class="stamp" id="packLabel"></div><h3 id="pcName"></h3><p id="pcWhat"></p><p id="requirement"></p><button class="textlink" id="loadList"><span lang="zh-CN" class="zh">在上方检查这份清单</span><span lang="en" class="en">Check this manifest</span> ↑</button><br><a id="caseSource"></a></div>
+  <div id="exampleView"></div>
+ </article>
+</div></section>
+
+<section class="shell breath" id="handoff">
+ <div class="end-title"><div><span class="eyebrow">03　/　PowerShell</span><h2><span lang="zh-CN" class="zh">在新目录里跑一遍</span><span lang="en" class="en">Test a fresh copy</span></h2></div>
+ <p><span lang="zh-CN" class="zh">已安装 Python 3.12 时，用下面的命令检验交付。演练使用临时目录，结束后清理，保留你原来的技能安装。</span><span lang="en" class="en">With Python 3.12 installed, try the commands below. The rehearsal cleans up its temporary directory and leaves your installed skills alone.</span></p></div>
+ <div class="run-local">
+  <div><div class="dhead"><span>Windows 11 x64</span><button id="takeRun" class="textlink"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy commands</span></button></div>
+  <pre id="pcRun">git clone https://github.com/yuxuan6426/portable-skill-creator.git
+cd portable-skill-creator
+$runtime = &amp; .\scripts\bootstrap.ps1 | ConvertFrom-Json
+if ($runtime.status -eq 'ready') {
+    &amp; $runtime.python -B tools/rehearse.py
+}</pre>
+  <a id="pythonHelp" href="https://github.com/yuxuan6426/portable-skill-creator#快速开始"><span lang="zh-CN" class="zh">还没有 Python 3.12？查看准备步骤</span><span lang="en" class="en">Need Python 3.12? Open setup</span> ↗</a>
+  </div>
+  <ol><li><b><span lang="zh-CN" class="zh">先用自己的任务定标准</span><span lang="en" class="en">Define a real result</span></b><p><span lang="zh-CN" class="zh">挑一份可以公开的输入，明确结果中哪两处必须保留。把用到的外部程序、权限和材料写进依赖说明。</span><span lang="en" class="en">Pick a shareable input and define two things the result must preserve. Declare tools, permissions and materials.</span></p></li>
+  <li><b><span lang="zh-CN" class="zh">导出，交给接收方</span><span lang="en" class="en">Hand over an export</span></b><p><span lang="zh-CN" class="zh">用 verify 检查，再用 export 输出到源码外的新目录。交给同事的是这个目录，个人配置由对方准备。</span><span lang="en" class="en">Run verify, then export to a new folder outside the source. Share that folder. Each recipient supplies their own configuration.</span></p></li>
+  <li><b><span lang="zh-CN" class="zh">更新时先看冲突</span><span lang="en" class="en">Review changes before replacing</span></b><p><span lang="zh-CN" class="zh">接收方改过文件时，先保留改动。用 upgrade 检查身份和指纹。需要还原时，rollback 会留下一份现状副本。</span><span lang="en" class="en">Preserve recipient edits. Upgrade checks identity and file fingerprints. Rollback retains the current copy for review.</span></p><button data-task="upgrade" class="textlink"><span lang="zh-CN" class="zh">看升级与回滚示例</span><span lang="en" class="en">Review the upgrade example</span> ↗</button></li></ol>
+ </div>
+</section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/portable-skill-creator">README</a></p></noscript>
+</body></html>
