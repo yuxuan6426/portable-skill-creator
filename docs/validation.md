@@ -1,5 +1,13 @@
 # Validation / 验证记录
 
+## GitHub main · 2026-12-22
+
+On Windows 11 x64 with Python 3.12.14, run the 24 standard-library tests and [the relocation rehearsal](../tools/rehearse.py) from a repository checkout. The rehearsal exports the 47-file creator, uses the relocated tool to export 8, 5 and 4 listed files and validates both CSV rows, including a comma and a zero. The JSON report keeps the note and page tasks pending host observation. It does not install anything into a host. The test count in the original demonstration belongs to the earlier snapshot.
+
+本轮核对双语文件配对、文件清单、接收端修改与技能身份。安装指纹和发布清单是工具另写的两份记录，统计有效载荷时单独计算。网页预检只审阅粘贴的清单，文件存在性、大小、链接、步骤编号及运行结果需要在本地另验。兼容性证据限定于同一台设备。
+
+## Previous publication
+
 Publication snapshot: 2026-10-29, version 0.1.0-dev.
 
 | Evidence | Result | Scope |

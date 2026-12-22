@@ -1,18 +1,24 @@
 # Portable Skill Creator
 
-[English](README.en.md) · [快速开始](#快速开始) · [命令参考](references/zh-CN/commands.md)
+[English](README.en.md) · [产品与用法](https://yuxuan6426.github.io/portable-skill-creator/) · [快速开始](#快速开始) · [命令参考](references/zh-CN/commands.md)
 
 **把真实任务经验整理成可分发、可重建、可验收的双语 Agent 技能。**
 
 ![可迁移工作流工具箱主题插画](docs/media/hero.png)
 
-适合希望把自己的工作流交给同事或其他设备使用的技能作者。创建器将任务证据、依赖清单、环境准备和结果检查组织到同一流程中；中文与英文模块按阶段读取。
+## 让同事也能跑通你的技能
+
+把一次真实任务整理成可交付的技能。用文件清单圈定要带走的内容，写清接收方还需要的工具，再用原始样例检查结果。
+
+[在线检查 delivery.json](https://yuxuan6426.github.io/portable-skill-creator/#review) · [比较三种案例](https://yuxuan6426.github.io/portable-skill-creator/#trials) · [验收范围](docs/validation.md) · [离线手册](docs/agent.md)
+
+**先试交付，再决定是否安装**　有 Python 3.12 时，在仓库根目录运行 `python -B tools/rehearse.py`。脚本只在临时目录里导出创建器和三个案例。核对转换结果时看两处细节，带逗号的名称应保留在一个单元格，数量 0 也必须保留。没有运行时时，先按下方准备解释器，使用返回的路径运行脚本。无需先导出到宿主技能目录。
 
 ## 看它完成一次交付
 
 ![真实命令输出回放：结构检查、数据转换与结果](docs/media/demo.gif)
 
-自建 JSON 样例的实际执行输出：结构检查 → 转换 → CSV 结果。动画由真实 stdout 顺序排版，停留时间经过调整；[静态结果](docs/media/demo.png)与[文本记录](docs/demo.txt)可单独查看。
+原始演示保留 2026 年 10 月的 12 项测试记录。自建 JSON 样例的实际执行输出：结构检查 → 转换 → CSV 结果。动画由真实 stdout 顺序排版，停留时间经过调整；[静态结果](docs/media/demo.png)与[文本记录](docs/demo.txt)可单独查看。
 
 ## 核心能力
 
@@ -77,9 +83,36 @@ flowchart TB
 & $python scripts/creator.py verify .
 ```
 
-本地 12 项行为测试覆盖中文路径、输入约束、分发排除、双语配对、记录脱敏、恢复、升级及回滚。[验证记录](docs/validation.md)区分本轮运行结果与此前的独立 Codex 和 Chrome 验收。
+本地 24 项行为测试覆盖中文路径、输入约束、分发排除、双语配对、记录脱敏、恢复、升级及回滚。[验证记录](docs/validation.md)区分本轮运行结果与此前的独立 Codex 和 Chrome 验收。
 
 当前为 **0.1.0-dev**。Windows 11 / Codex 有本机证据；WorkBuddy、干净系统、异机和其他模型等待独立验证。模型接口保持中立，效果按实际组合评估。依赖扫描属于启发式检查，doctor 检查存在性，verify 检查结构；真实服务与最终产物由具体任务验收。
+
+## 离线检索与复核
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-zh-dark.svg">
+  <img src="docs/reuse/cover-zh-light.svg" width="100%" alt="双语技能交付与验证 · 8 + 5 + 4   /   JSON → CSV">
+</picture>
+
+在仓库副本中使用交付演练和离线检索。实际分发按 [delivery.json](delivery.json) 导出 47 份文件，另写清单与安装记录。只需编写或使用技能时，直接从 [SKILL.md](SKILL.md) 选择语言与当前阶段。
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [任务与验证](docs/agent.md)
+
+<details><summary>如何让助手核验这次交付</summary>
+
+> 使用 https://github.com/yuxuan6426/portable-skill-creator 的本地副本。先读 AGENTS.md，保留已有改动。在仓库根目录运行 `python tools/reuse.py show rehearse`。在仓库根目录运行演练，报告三个案例的清单文件数和转换结果，分开标注仍待宿主验证的任务。附上命令、源文件和行号，标明未核实项。只用合成输入和新目录，保留用户安装、配置与未决记录。
+
+本地检索仅需 Python 3.12，无需联网。
+
+```sh
+python tools/reuse.py list
+python tools/reuse.py show rehearse
+python -B tools/rehearse.py
+```
+
+三个案例依次为 8、5、4 份文件。首行名称含英文逗号，第二行计数为 0。 [查看源文件](https://github.com/yuxuan6426/portable-skill-creator/blob/main/tools/rehearse.py#L30)
+
+</details>
 
 ## 文档与贡献
 

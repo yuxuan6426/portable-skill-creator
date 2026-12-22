@@ -4,9 +4,15 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def put(p,t):
     p.parent.mkdir(parents=True,exist_ok=True); p.write_text(t,encoding='utf-8')
-def manifest(p,name,requirements=[]):
+SAMPLE_FILES={
+    'note-triage':['examples/input.txt'],
+    'json-to-csv':['assets/runtime.json','examples/input.json','scripts/bootstrap.ps1','scripts/convert.py'],
+    'page-evidence':[],
+}
+def manifest(p,name,requirements=None):
     shutil.copy2(ROOT/'LICENSE',p/'LICENSE')
-    files=sorted(x.relative_to(p).as_posix() for x in p.rglob('*') if x.is_file() and x.name not in {'delivery.json','installed.json'} and '__pycache__' not in x.parts)
+    files=sorted(['LICENSE','SKILL.md','references/en/task.md','references/zh-CN/task.md',*SAMPLE_FILES[name]])
+    requirements=[] if requirements is None else requirements
     put(p/'delivery.json',json.dumps(dict(schema_version=1,name=name,version='0.1.0-dev',files=files,requirements=requirements),ensure_ascii=False,indent=2)+'\n')
 tasks={
  'note-triage':(
@@ -23,7 +29,8 @@ for name,(zh,en) in tasks.items():
     p=ROOT/'examples'/name
     put(p/'SKILL.md',f'---\nname: {name}\ndescription: {en.split(".")[0]}. {zh.split("。")[0]}。\n---\n# {name}\n\nChoose one language / 选择一种语言：\n\n- [中文](references/zh-CN/task.md)\n- [English](references/en/task.md)\n')
     for lang,t in [('zh-CN',zh),('en',en)]: put(p/'references'/lang/'task.md','# Task\n\nDEMO-1\n\n'+t+'\n')
-    manifest(p,name,[dict(id='browser',kind='host',handling='Use the recipient host browser connector; verify actual page access')] if name=='page-evidence' else [])
+    if name=='page-evidence':
+        manifest(p,name,[dict(id='browser',kind='host',handling='Use the recipient host browser connector; verify actual page access')])
 p=ROOT/'examples'/'json-to-csv'
 put(p/'scripts'/'convert.py',"""import csv,json,sys
 from pathlib import Path
@@ -51,7 +58,15 @@ for lang in ['zh-CN','en']:
 manifest(p,'json-to-csv',[dict(id='python',kind='rebuild',handling='Run scripts/bootstrap.ps1 -Prepare. This stdlib-only sample needs no pip dependencies.',probe=dict(type='command',name='python'))])
 put(ROOT/'examples'/'note-triage'/'examples'/'input.txt','TODO: review file\nDONE: save source\nBLOCKED: missing login\ncheck tomorrow\n')
 manifest(ROOT/'examples'/'note-triage','note-triage')
-files=sorted(x.relative_to(ROOT).as_posix() for folder in ['references','assets','examples'] for x in (ROOT/folder).rglob('*') if x.is_file() and '__pycache__' not in x.parts)
+# Build a reproducible set from declared modules and sample manifests. Never collect neighbouring drafts.
+files=['assets/contracts.json','assets/runtime.json','assets/sources.md']
+for lang in ('zh-CN','en'):
+    for part in ('acceptance','author','capture','codex','commands','dependencies','onboard','scope','update','workbuddy'):
+        files.append(f'references/{lang}/{part}.md')
+for name in SAMPLE_FILES:
+    rel=f'examples/{name}/delivery.json'
+    sample=json.loads((ROOT/rel).read_text(encoding='utf-8'))
+    files.extend([rel,*(f'examples/{name}/{entry}' for entry in sample['files'])])
 files+=['SKILL.md','scripts/creator.py','scripts/bootstrap.ps1','LICENSE']
 put(ROOT/'delivery.json',json.dumps(dict(schema_version=1,name='portable-skill-creator',version='0.1.0-dev',files=sorted(files),requirements=[dict(id='python',kind='rebuild',handling='Run scripts/bootstrap.ps1 -Prepare, or pass -Python with Python 3.12.'),dict(id='host-files',kind='host',handling='Host must read/write task files and run commands; browser only for browser tasks.')]),ensure_ascii=False,indent=2)+'\n')
 print('Built sample directories and allowlists')

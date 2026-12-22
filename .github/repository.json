@@ -1,0 +1,21 @@
+{
+  "repository": "yuxuan6426/portable-skill-creator",
+  "homepage": "https://yuxuan6426.github.io/portable-skill-creator/",
+  "description": "Bilingual agent skill creator with task evidence, dependency audits, recipient setup and verifiable delivery. Windows 11 first.",
+  "topics": [
+    "agent-skills",
+    "codex",
+    "dependency-audit",
+    "documentation",
+    "skill-distribution",
+    "windows",
+    "skill-creator",
+    "skill-development",
+    "agent-workflows",
+    "python",
+    "powershell",
+    "reproducibility",
+    "bilingual",
+    "offline-first"
+  ]
+}

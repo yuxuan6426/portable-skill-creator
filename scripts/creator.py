@@ -1,5 +1,5 @@
 """Portable Skill Creator: bounded local operations; no model API required."""
-import argparse, ast, hashlib, json, os, platform, re, shutil, sys, tempfile, uuid
+import argparse, hashlib, json, os, platform, re, shutil, sys, tempfile, uuid
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -30,26 +30,91 @@ def safe(root,rel):
     return p
 def allowed(rel):
     p=Path(rel)
-    return not any(x in {'.git','.env','__pycache__','node_modules','.venv','sessions'} for x in p.parts) and p.suffix.lower() not in {'.pyc','.zip','.7z','.dll','.exe'} and not p.name.startswith('.env.')
+    blocked={'.git','.env','__pycache__','node_modules','.venv','sessions','installed.json'}
+    return (rel.casefold()!='delivery.json'
+            and not any(x.casefold() in blocked or x.casefold().startswith('.env.') for x in p.parts)
+            and p.suffix.lower() not in {'.pyc','.zip','.7z','.dll','.exe'})
+
+def nonempty(value):
+    return isinstance(value,str) and bool(value.strip())
+
+def invalid_component(part):
+    """Reject non-portable Windows file names before trying to read the disk."""
+    return (not part or part.endswith((' ', '.'))
+            or any(ord(c)<32 or c in '<>"|?*' for c in part)
+            or part.split('.',1)[0].rstrip().upper() in WINDOWS_DEVICES)
+
+WINDOWS_DEVICES={'CON','PRN','AUX','NUL','CONIN$','CONOUT$'} | {
+    prefix+n for prefix in ('COM','LPT') for n in '123456789¹²³'
+}
+
+def manifest_errors(m):
+    """Check the declared contract before touching any listed files."""
+    if not isinstance(m,dict): return ['Manifest must be an object']
+    errors=[]
+    if type(m.get('schema_version')) is not int or m['schema_version']!=1:
+        errors.append('Unsupported schema')
+    if not all(nonempty(m.get(k)) for k in ('name','version')):
+        errors.append('Missing name/version')
+    files=m.get('files')
+    if not isinstance(files,list) or not all(nonempty(x) for x in files):
+        errors.append('files must be a string list')
+        files=[]
+    if len(files)!=len({x.casefold() for x in files}):
+        errors.append('Duplicate files')
+    for rel in files:
+        if (rel.startswith('/') or ':' in rel or chr(92) in rel
+                or any(invalid_component(part) for part in rel.split('/'))):
+            errors.append('Use canonical package-relative paths: '+rel)
+        elif not allowed(rel): errors.append('Excluded file: '+rel)
+    if 'SKILL.md' not in files: errors.append('Missing entrypoint')
+    modules={}
+    for lang in ('zh-CN','en'):
+        prefix='references/'+lang+'/'
+        modules[lang]={x[len(prefix):] for x in files if x.startswith(prefix) and x.endswith('.md')}
+    if not modules['zh-CN'] or not modules['en']: errors.append('Missing bilingual modules')
+    for key in sorted(modules['zh-CN'] ^ modules['en']):
+        errors.append('Missing language pair: '+key)
+    requirements=m.get('requirements')
+    if not isinstance(requirements,list):
+        errors.append('requirements must be a list')
+        requirements=[]
+    seen=set()
+    for index,req in enumerate(requirements):
+        if (not isinstance(req,dict) or not all(nonempty(req.get(k)) for k in ('id','kind','handling'))
+                or req['kind'] not in KINDS):
+            errors.append(f'Incomplete requirement at index {index}')
+            continue
+        key=req['id'].strip().casefold()
+        if key in seen: errors.append('Duplicate requirement: '+key)
+        seen.add(key)
+        if 'probe' in req:
+            probe=req['probe']
+            if (not isinstance(probe,dict) or probe.get('type') not in ('env_present','command')
+                    or not nonempty(probe.get('name'))):
+                errors.append(f'Invalid probe at index {index}')
+    return errors
+
 def verify(root):
-    root=Path(root).resolve(); errors=[]; m=read(root/'delivery.json')
-    if m.get('schema_version')!=1: errors.append('Unsupported schema')
-    if not m.get('name') or not m.get('version'): errors.append('Missing name/version')
-    files=m.get('files',[])
-    if not isinstance(files,list) or not all(isinstance(x,str) for x in files): raise ValueError('files must be a string list')
-    if len(files)!=len(set(files)): errors.append('Duplicate files')
-    for req in m.get('requirements',[]):
-        if req.get('kind') not in KINDS or not req.get('id') or not req.get('handling'):
-            errors.append('Incomplete requirement')
+    root=Path(root).resolve()
+    m=read(safe(root,'delivery.json'))
+    errors=manifest_errors(m)
+    files=m.get('files') if isinstance(m,dict) else None
+    count=len(files) if isinstance(files,list) else 0
+    def result():
+        return {'schema_version':1,'status':'pass' if not errors else 'fail','errors':errors,
+                'scope':'structure_only','files':count}
+    if errors: return result()
+    ids={}
     for rel in files:
         try:
             p=safe(root,rel)
-            if not allowed(rel): errors.append('Excluded file: '+rel)
-            elif not p.is_file(): errors.append('Missing: '+rel)
-            elif p.suffix=='.md':
+            if not p.is_file(): errors.append('Missing: '+rel)
+            elif p.suffix.lower()=='.md':
                 t=p.read_text(encoding='utf-8-sig')
-                limit=4096 if rel=='SKILL.md' else 8192
-                if len(t.encode('utf-8'))>limit: errors.append('Context limit: '+rel)
+                limit=4096 if p.name=='SKILL.md' else 8192
+                if len(p.read_bytes())>limit: errors.append('Context limit: '+rel)
+                ids[rel]=set(re.findall(r'\b[A-Z]{2,8}-\d+\b',t))
                 for target in re.findall(r'\]\(([^)]+)\)',t):
                     if re.match(r'https?://',target) or target.startswith('#'): continue
                     target=target.split('#')[0]
@@ -58,18 +123,13 @@ def verify(root):
                         errors.append('Broken/outside link: '+rel+' -> '+target)
                     elif resolved.relative_to(root).as_posix() not in files:
                         errors.append('Link omitted from delivery: '+target)
-        except (ValueError,UnicodeError) as e: errors.append(str(e)+': '+rel)
-    if 'SKILL.md' not in files: errors.append('Missing entrypoint')
-    for rel in files:
+        except (ValueError,OSError,RuntimeError) as error:
+            errors.append(f'{type(error).__name__} reading {rel}')
+    for rel,steps in ids.items():
         if rel.startswith('references/zh-CN/'):
             other=rel.replace('references/zh-CN/','references/en/',1)
-            if other not in files: errors.append('Missing language pair: '+rel)
-            elif (root/rel).exists() and (root/other).exists():
-                ids=lambda x:set(re.findall(r'\b[A-Z]{2,8}-\d+\b',(root/x).read_text(encoding='utf-8')))
-                if ids(rel)!=ids(other): errors.append('Step IDs differ: '+rel)
-    if not any(x.startswith('references/zh-CN/') for x in files): errors.append('Missing bilingual modules')
-    return {'schema_version':1,'status':'pass' if not errors else 'fail','errors':errors,
-            'scope':'structure_only','files':len(files)}
+            if other in ids and steps!=ids[other]: errors.append('Step IDs differ: '+rel)
+    return result()
 
 def inspect(root):
     root=Path(root); findings=[]
@@ -99,8 +159,10 @@ def session(args):
     elif args.action=='record':
         meta=read(root/'session.json')
         if meta['status']!='active': raise ValueError('Session already finished')
+        if not args.event: raise ValueError('session record requires --event FILE')
         incoming=read(args.event)
-        if incoming.get('status') not in STATES: raise ValueError('Invalid event status')
+        if not isinstance(incoming,dict) or not nonempty(incoming.get('status')) or incoming['status'] not in STATES:
+            raise ValueError('Invalid event status')
         event={k:clean(incoming[k]) for k in ('step','status','summary','evidence','next','request_id') if k in incoming}
         event.update(id=str(uuid.uuid4()),time=datetime.now(timezone.utc).isoformat())
         with log.open('a',encoding='utf-8') as f: f.write(json.dumps(event,ensure_ascii=False)+'\n')
@@ -115,7 +177,10 @@ def session(args):
     return checkpoint
 
 def doctor(args):
-    m=read(Path(args.path)/'delivery.json'); checks=[]
+    m=read(safe(Path(args.path),'delivery.json'))
+    errors=manifest_errors(m)
+    if errors: raise ValueError('Invalid manifest. Run verify for details.')
+    checks=[]
     for req in m.get('requirements',[]):
         probe=req.get('probe',{}); state='not_verified'
         if probe.get('type')=='env_present':
@@ -138,7 +203,11 @@ def export(root,dest):
         for rel in m['files']:
             source=safe(root,rel); target=stage/rel; target.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(source,target)
         write(stage/'delivery.json',m)
-        write(stage/'installed.json',{'schema_version':1,'version':m['version'],'hashes':{r:digest(stage/r) for r in m['files']}})
+        write(stage/'installed.json',{
+            'schema_version':1,'name':m['name'],'version':m['version'],
+            'manifest_sha256':digest(stage/'delivery.json'),
+            'hashes':{r:digest(stage/r) for r in m['files']},
+        })
         os.replace(stage,dest)
     finally:
         if stage.exists(): shutil.rmtree(stage)
@@ -148,9 +217,27 @@ def backup_base(target):
     return target.parent.parent/'skill-backups'/hashlib.sha256(str(target).encode()).hexdigest()[:16]
 def upgrade(source,target):
     source=Path(source).resolve(); target=Path(target).resolve()
-    installed=read(target/'installed.json')
-    conflicts=[r for r,h in installed['hashes'].items() if not safe(target,r).exists() or digest(safe(target,r))!=h]
-    new=read(source/'delivery.json')
+    if source.is_relative_to(target) or target.is_relative_to(source):
+        raise ValueError('Use independent source and installation directories')
+    installed=read(safe(target,'installed.json'))
+    if (not isinstance(installed,dict) or installed.get('schema_version')!=1
+            or not isinstance(installed.get('hashes'),dict)):
+        raise ValueError('Invalid installation record')
+    current=safe(target,'delivery.json')
+    conflict={'status':'conflict','files':['delivery.json']}
+    if not current.is_file(): return conflict
+    if 'manifest_sha256' in installed and installed['manifest_sha256']!=digest(current): return conflict
+    old=read(current)
+    if (manifest_errors(old) or installed.get('version')!=old['version']
+            or installed.get('name',old['name'])!=old['name']
+            or set(installed['hashes'])!=set(old['files'])): return conflict
+    new=read(safe(source,'delivery.json'))
+    if manifest_errors(new): raise ValueError('Invalid source manifest. Run verify for details.')
+    if old['name']!=new['name']: raise ValueError('Skill identity differs. Export to a new directory.')
+    conflicts=[]
+    for rel,expected in installed['hashes'].items():
+        file=safe(target,rel)
+        if not file.is_file() or digest(file)!=expected: conflicts.append(rel)
     conflicts += [r for r in new['files'] if r not in installed['hashes'] and safe(target,r).exists()]
     if conflicts: return {'status':'conflict','files':sorted(set(conflicts))}
     base=backup_base(target); base.mkdir(parents=True,exist_ok=True)

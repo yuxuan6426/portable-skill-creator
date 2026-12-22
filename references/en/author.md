@@ -2,6 +2,8 @@
 
 WRITE-1
 
+Declare requirements as an empty array when there are no dependencies. Use forward slashes without a leading ./ in file names. File paths and requirement IDs are case-insensitively unique. Match modules in both directions.
+
 Read after dependency analysis. Write actionable rules preserving actual inputs, outputs and recovery. Use a short SKILL.md routing to one language. Creator and outputs include zh-CN/en; explicit language wins, otherwise follow the conversation. Keep step IDs, commands, states and acceptance equivalent.
 
 Entrypoint limit: 4096 bytes; language module: 8192 bytes. Load only current-phase references. Scripts handle deterministic transformations/checks; models interpret and extract knowledge. Run from the skill root or resolve absolute script paths; never assume caller cwd.

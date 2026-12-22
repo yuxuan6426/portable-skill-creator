@@ -1,18 +1,24 @@
 # Portable Skill Creator
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Command reference](references/en/commands.md)
+[简体中文](README.md) · [Product tour](https://yuxuan6426.github.io/portable-skill-creator/?lang=en) · [Quick start](#quick-start) · [Command reference](references/en/commands.md)
 
 **Turn real task experience into bilingual agent skills with explicit dependencies, recipient setup and verifiable outcomes.**
 
 ![Conceptual illustration of a transferable workflow toolkit](docs/media/hero.png)
 
-For skill authors sharing workflows with colleagues and other devices. The creator connects task evidence, dependency handling, environment preparation and acceptance. English and Chinese modules load by phase.
+## Give your colleague a working skill
+
+Turn a real task into a transferable skill. List the files to send, name the tools the recipient needs and verify the result with a representative input.
+
+[Review a delivery.json](https://yuxuan6426.github.io/portable-skill-creator/?lang=en#review) · [Compare three examples](https://yuxuan6426.github.io/portable-skill-creator/?lang=en#trials) · [Validation scope](docs/validation.md) · [Offline guide](docs/agent.en.md)
+
+**Try it before installing** · With Python 3.12, run `python -B tools/rehearse.py` from the repository root. It exports the creator and three examples in a temporary folder. Check that the comma stays inside the first field and the second count remains zero. If needed, prepare an interpreter as described below and use the returned executable. No installation into a host folder is required for rehearsal.
 
 ## See a delivery workflow
 
 ![Actual command-output replay: validation, conversion and CSV result](docs/media/demo.gif)
 
-Actual execution on self-authored JSON input: structural validation → conversion → CSV output. The animation typesets captured stdout in order with adjusted hold times. View the [static result](docs/media/demo.png) or [text transcript](docs/demo.txt).
+The original replay retains the October 2026 count of 12 tests. Actual execution on self-authored JSON input: structural validation → conversion → CSV output. The animation typesets captured stdout in order with adjusted hold times. View the [static result](docs/media/demo.png) or [text transcript](docs/demo.txt).
 
 ## Capabilities
 
@@ -77,9 +83,36 @@ The entrypoint budget is 4 KiB; each language module is limited to 8 KiB. Read t
 & $python scripts/creator.py verify .
 ```
 
-Twelve local behavioral tests cover Unicode paths, input constraints, delivery exclusions, language pairs, redaction, recovery, updates and rollback. The [validation record](docs/validation.md) distinguishes this publication run from previous independent Codex and Chrome checks.
+Twenty-four local behavioral tests cover Unicode paths, input constraints, delivery exclusions, language pairs, redaction, recovery, updates and rollback. The [validation record](docs/validation.md) distinguishes this publication run from previous independent Codex and Chrome checks.
 
 Version **0.1.0-dev** has local Windows 11 / Codex evidence. WorkBuddy, clean systems, separate devices and other models await independent validation. Model interfaces remain provider-neutral; outcomes are assessed per tested combination. Inspection is heuristic, doctor checks presence, and verify checks structure. Validate actual services and artifacts for each task.
+
+## Offline lookup and verification
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
+  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Bilingual handoff and checks · 8 + 5 + 4   /   JSON → CSV">
+</picture>
+
+The rehearsal and offline lookup run in a repository checkout. Distribution copies the 47 listed files from [delivery.json](delivery.json) and writes two records. For the installed skill, open [SKILL.md](SKILL.md) and select one language and the current phase.
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
+
+<details><summary>How to have an agent verify the handoff</summary>
+
+> Use a checkout of https://github.com/yuxuan6426/portable-skill-creator. Read AGENTS.md, preserve local changes and run `python tools/reuse.py show rehearse` at the root. Run the rehearsal at the project root. Report each file count and the observed conversion. Separate host checks that remain pending. Cite the command and source lines. Identify anything unverified. Use synthetic inputs and fresh folders. Preserve installations, configuration and unresolved events.
+
+Local lookup requires Python 3.12 and works offline.
+
+```sh
+python tools/reuse.py list
+python tools/reuse.py show rehearse
+python -B tools/rehearse.py
+```
+
+The three manifests list 8, 5 and 4 files. The first name contains a comma and the second count is zero. [Inspect source](https://github.com/yuxuan6426/portable-skill-creator/blob/main/tools/rehearse.py#L30)
+
+</details>
 
 ## Documentation and contributions
 
